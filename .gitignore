@@ -4,6 +4,7 @@
 /benchmark-results
 /scripts
 # Environment variables
+.dev.vars
 .env
 .env.local
 .env.test
