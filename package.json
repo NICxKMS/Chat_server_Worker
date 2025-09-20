@@ -1,6 +1,6 @@
 {
   "name": "chat-api-serverless",
-  "version": "2.0.0",
+  "version": "3.0.1",
   "private": true,
   "type": "module",
   "description": "Serverless-migrated Chat API for AWS Lambda and Cloudflare Workers",

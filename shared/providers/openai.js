@@ -86,7 +86,7 @@ export class OpenAIProvider extends BaseProvider {
   async *chatCompletionStream(options) {
     const model = options.model.includes("/") ? options.model.split("/")[1] : options.model;
     const url = (this.config.baseUrl || "https://api.openai.com/v1").replace(/\/$/, "") + "/chat/completions";
-    const resp = await fetch(url, {
+    const resp = await this.optimizedFetch(url, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${this.config.apiKey}`,

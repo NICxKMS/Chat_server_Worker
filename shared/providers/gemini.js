@@ -116,13 +116,24 @@ export class GeminiProvider extends BaseProvider {
       for await (const item of iterator) {
         const textPart = (typeof item.text === "function" ? item.text() : item.text) || (item.candidates?.[0]?.content?.parts?.map(p => p?.text || "").join("") ?? "");
         if (!textPart) continue;
+        
+        // Extract usage from Gemini's usageMetadata if available
+        let usage = null;
+        if (item.usageMetadata) {
+          usage = {
+            promptTokens: item.usageMetadata.promptTokenCount || 0,
+            completionTokens: item.usageMetadata.candidatesTokenCount || 0,
+            totalTokens: item.usageMetadata.totalTokenCount || 0
+          };
+        }
+        
         yield {
           id: undefined,
           model,
           provider: this.name,
           createdAt: new Date().toISOString(),
           content: textPart,
-          usage: null,
+          usage: usage,
           latency: 0,
           finishReason: null,
           raw: item,
@@ -133,13 +144,23 @@ export class GeminiProvider extends BaseProvider {
 
     const textFallback = (typeof result?.text === "function" ? result.text() : result?.text) || (result?.candidates?.[0]?.content?.parts?.map(p => p?.text || "").join("") ?? "");
     if (textFallback) {
+      // Extract usage from Gemini's usageMetadata if available
+      let usage = null;
+      if (result.usageMetadata) {
+        usage = {
+          promptTokens: result.usageMetadata.promptTokenCount || 0,
+          completionTokens: result.usageMetadata.candidatesTokenCount || 0,
+          totalTokens: result.usageMetadata.totalTokenCount || 0
+        };
+      }
+      
       yield {
         id: undefined,
         model,
         provider: this.name,
         createdAt: new Date().toISOString(),
         content: textFallback,
-        usage: null,
+        usage: usage,
         latency: 0,
         finishReason: null,
         raw: result,
