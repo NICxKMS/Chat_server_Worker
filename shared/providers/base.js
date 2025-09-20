@@ -18,6 +18,28 @@ export class BaseProvider {
   async *chatCompletionStream(_options) {
     throw new Error("chatCompletionStream not implemented");
   }
+
+  // Optimized fetch with HTTP/3 and connection reuse
+  optimizedFetch(url, options = {}) {
+    return fetch(url, {
+      ...options,
+      cf: {
+        // Prefer HTTP/3 (QUIC) for better performance
+        httpVersion: '3',
+        // Fallback to HTTP/2 if HTTP/3 not available
+        httpVersionFallback: '2',
+        // Don't cache responses, but reuse connections
+        cacheTtl: 0,
+        cacheEverything: false
+      },
+      // Add keep-alive headers
+      headers: {
+        'Connection': 'keep-alive',
+        'Keep-Alive': 'timeout=60, max=100',
+        ...options.headers
+      }
+    });
+  }
 }
 
 // SSE parser for fetch body
